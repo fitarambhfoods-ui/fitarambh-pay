@@ -23,19 +23,16 @@
 
   <script>
 const params = new URLSearchParams(window.location.search);
-const rawAmount = Number(params.get("am"));
-const amount = Number.isFinite(rawAmount) && rawAmount > 0 ? rawAmount.toFixed(2) : "0.00";
-
-const upiUrl =
-  "upi://pay?" +
-  new URLSearchParams({
-    pa: "tejasnetworkss@oksbi",
-    pn: "FitArambh"
-    am: amount,
-    cu: "INR",
-  }).toString();
-
-window.location.href = upiUrl;
+const raw =
+  params.get("am") ??
+  params.get("amount") ??
+  params.get("total") ??
+  params.get("total_payable") ??
+  "";
+// Strip currency symbols/commas in case Tally passes "₹228" or "228.00"
+const cleaned = String(raw).replace(/[^\d.]/g, "");
+const num = Number(cleaned);
+const formattedAmount = Number.isFinite(num) && num > 0 ? num.toFixed(2) : null;
   </script>
 </body>
 </html>
