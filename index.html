@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pay Fitआरंभ</title>
+  <style>
+    body { font-family: system-ui, sans-serif; text-align: center; padding: 40px 20px; background: #f9fafb; color: #111827; }
+    .card { max-width: 380px; margin: 0 auto; background: #fff; padding: 28px; border-radius: 16px; box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
+    .amt { font-size: 36px; font-weight: 700; color: #16a34a; margin: 12px 0; }
+    .btn { display: block; background: #16a34a; color: #fff; text-decoration: none; padding: 14px; border-radius: 10px; font-weight: 600; font-size: 16px; margin-top: 20px; }
+    .upi { font-size: 13px; color: #6b7280; margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Fitआरंभ Order Confirmed</h2>
+    <p>Complete your payment to confirm delivery:</p>
+    <div class="amt" id="amountText">₹0</div>
+    <a id="payBtn" class="btn" href="#">Open UPI App & Pay</a>
+    <p class="upi">UPI ID: <strong>tejasnetworkss@oksbi</strong></p>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const amount = params.get("am") || "0";
+    const upiUrl = `upi://pay?pa=tejasnetworkss@oksbi&pn=Fitarambh&am=${encodeURIComponent(amount)}&cu=INR`;
+
+    document.getElementById("amountText").innerText = "₹" + amount;
+    document.getElementById("payBtn").href = upiUrl;
+
+    if (parseFloat(amount) > 0) {
+      window.location.href = upiUrl;
+    }
+  </script>
+</body>
+</html>
