@@ -260,21 +260,32 @@
       }, 2500);
     });
 
-    // Configure WhatsApp confirmation link + redirect to thanks.html
-    const orderTag = orderId ? ` (Order #${orderId})` : "";
-    const waMessage = `Hi Fitआरंभ, I have paid ₹${amount}${orderTag}. Attaching my payment screenshot below:`;
-    const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waMessage)}`;
-    const thanksUrl = `./thanks.html?am=${encodeURIComponent(amount)}&id=${encodeURIComponent(orderId)}`;
+// Configure WhatsApp confirmation link + redirect to thanks.html
+const orderTag = orderId ? ` (Order #${orderId})` : "";
+const waMessage = `Hi Fitआरंभ, I have paid ₹${amount}${orderTag}. Attaching my payment screenshot below:`;
+const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waMessage)}`;
+const thanksUrl = `./thanks.html?am=${encodeURIComponent(amount)}&id=${encodeURIComponent(orderId)}`;
 
-    const waBtn = document.getElementById("waBtn");
-    waBtn.href = waUrl;
-    waBtn.addEventListener("click", (e) => {
-      e.preventDefault();
-      window.open(waUrl, "_blank", "noopener");
-      setTimeout(() => {
-        window.location.href = thanksUrl;
-      }, 300);
-    });
+const waBtn = document.getElementById("waBtn");
+waBtn.href = waUrl;
+waBtn.target = "_blank";
+waBtn.rel = "noopener";
+
+waBtn.addEventListener("click", () => {
+  let redirected = false;
+  const goThanks = () => {
+    if (redirected) return;
+    redirected = true;
+    window.location.replace(thanksUrl);
+  };
+
+  // Redirect once the user leaves Safari for WhatsApp (or after fallback timeout)
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) setTimeout(goThanks, 200);
+  }, { once: true });
+
+  setTimeout(goThanks, 1500);
+});
   </script>
 </body>
 </html>
