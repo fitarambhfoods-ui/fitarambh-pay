@@ -34,13 +34,13 @@
     </div>
 
     <button type="button" id="copyUpiBtn" class="btn btn-ghost">Copy UPI ID</button>
-    <p class="upi">UPI ID: <strong id="upiText">tejasnetworkss@oksbi</strong></p>
+    <p class="upi">UPI ID: <strong id="upiText">tejasnetworkss@dbs</strong></p>
     <p class="hint" id="statusHint"></p>
 
     <div id="fallbackBox">
       <p class="hint" style="margin-top:0;">
         If no UPI app opened automatically, open your UPI app manually, send <strong id="fallbackAmt">₹0</strong> to
-        <strong>tejasnetworkss@oksbi</strong>, and share your payment screenshot on WhatsApp to confirm.
+        <strong>tejasnetworkss@dbs</strong>, and share your payment screenshot on WhatsApp to confirm.
       </p>
     </div>
   </div>
@@ -54,7 +54,7 @@
       : "0";
     const hasAmount = parseFloat(amount) > 0;
 
-    const upiId = "tejasnetworkss@oksbi";
+    const upiId = "tejasnetworkss@dbs";
     const baseQuery = `pa=${encodeURIComponent(upiId)}&pn=Fitarambh&am=${encodeURIComponent(amount)}&cu=INR`;
     const upiUrl = `upi://pay?${baseQuery}`;
 
