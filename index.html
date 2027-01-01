@@ -22,16 +22,20 @@
   </div>
 
   <script>
-    const params = new URLSearchParams(window.location.search);
-    const amount = params.get("am") || "0";
-    const upiUrl = `upi://pay?pa=tejasnetworkss@oksbi&pn=Fitarambh&am=${encodeURIComponent(amount)}&cu=INR`;
+const params = new URLSearchParams(window.location.search);
+const rawAmount = Number(params.get("am"));
+const amount = Number.isFinite(rawAmount) && rawAmount > 0 ? rawAmount.toFixed(2) : "0.00";
 
-    document.getElementById("amountText").innerText = "₹" + amount;
-    document.getElementById("payBtn").href = upiUrl;
+const upiUrl =
+  "upi://pay?" +
+  new URLSearchParams({
+    pa: "tejasnetworkss@oksbi",
+    pn: "FitArambh"
+    am: amount,
+    cu: "INR",
+  }).toString();
 
-    if (parseFloat(amount) > 0) {
-      window.location.href = upiUrl;
-    }
+window.location.href = upiUrl;
   </script>
 </body>
 </html>
