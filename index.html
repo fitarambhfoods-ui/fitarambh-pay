@@ -8,8 +8,13 @@
     body { font-family: system-ui, sans-serif; text-align: center; padding: 40px 20px; background: #f9fafb; color: #111827; }
     .card { max-width: 380px; margin: 0 auto; background: #fff; padding: 28px; border-radius: 16px; box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
     .amt { font-size: 36px; font-weight: 700; color: #16a34a; margin: 12px 0; }
-    .btn { display: block; background: #16a34a; color: #fff; text-decoration: none; padding: 14px; border-radius: 10px; font-weight: 600; font-size: 16px; margin-top: 20px; }
+    .btn { display: block; background: #16a34a; color: #fff; text-decoration: none; padding: 14px; border-radius: 10px; font-weight: 600; font-size: 16px; margin-top: 16px; border: 0; width: 100%; cursor: pointer; box-sizing: border-box; }
+    .btn-secondary { background: #111827; font-size: 14px; padding: 11px; margin-top: 10px; }
+    .btn-ghost { background: #e5e7eb; color: #111827; font-size: 14px; padding: 11px; margin-top: 10px; }
     .upi { font-size: 13px; color: #6b7280; margin-top: 16px; }
+    .hint { font-size: 13px; color: #4b5563; margin-top: 12px; line-height: 1.45; }
+    #fallbackBox { display: none; margin-top: 16px; padding-top: 14px; border-top: 1px solid #e5e7eb; text-align: left; }
+    .ios-apps { display: none; margin-top: 12px; }
   </style>
 </head>
 <body>
@@ -17,50 +22,111 @@
     <h2>Fitआरंभ Order Confirmed</h2>
     <p>Complete your payment to confirm delivery:</p>
     <div class="amt" id="amountText">₹0</div>
-    <a id="payBtn" class="btn" href="#">Open UPI App & Pay</a>
-    <p class="upi">UPI ID: <strong>tejasnetworkss@oksbi</strong></p>
+
+    <!-- Android primary manual button -->
+    <a id="payBtn" class="btn" href="#">Open UPI App &amp; Pay</a>
+
+    <!-- iOS app-specific buttons (shown only on iOS when amount > 0) -->
+    <div id="iosApps" class="ios-apps">
+      <button type="button" id="gpayIosBtn" class="btn">Pay with GPay (iPhone)</button>
+      <button type="button" id="phonepeIosBtn" class="btn btn-secondary">Pay with PhonePe</button>
+      <button type="button" id="paytmIosBtn" class="btn btn-secondary">Pay with Paytm</button>
+    </div>
+
+    <button type="button" id="copyUpiBtn" class="btn btn-ghost">Copy UPI ID</button>
+    <p class="upi">UPI ID: <strong id="upiText">tejasnetworkss@oksbi</strong></p>
+    <p class="hint" id="statusHint"></p>
+
+    <div id="fallbackBox">
+      <p class="hint" style="margin-top:0;">
+        If no UPI app opened automatically, open your UPI app manually, send <strong id="fallbackAmt">₹0</strong> to
+        <strong>tejasnetworkss@oksbi</strong>, and share your payment screenshot on WhatsApp to confirm.
+      </p>
+    </div>
   </div>
 
   <script>
     const params = new URLSearchParams(window.location.search);
-const rawAm = (params.get("am") || "0").replace(/[₹,\s@a-zA-Z_]/g, "");
-const numeric = parseFloat(rawAm);
-const amount = Number.isFinite(numeric) && numeric > 0
-  ? String(numeric).replace(/\.00$/, "")
-  : "0";
+    const rawAm = (params.get("am") || "0").replace(/[₹,\s@a-zA-Z_]/g, "");
+    const numeric = parseFloat(rawAm);
+    const amount = Number.isFinite(numeric) && numeric > 0
+      ? String(numeric).replace(/\.00$/, "")
+      : "0";
+    const hasAmount = parseFloat(amount) > 0;
 
-const upiId = "tejasnetworkss@oksbi";
-const baseQuery = `pa=${encodeURIComponent(upiId)}&pn=Fitarambh&am=${encodeURIComponent(amount)}&cu=INR`;
-const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const upiId = "tejasnetworkss@oksbi";
+    const baseQuery = `pa=${encodeURIComponent(upiId)}&pn=Fitarambh&am=${encodeURIComponent(amount)}&cu=INR`;
+    const upiUrl = `upi://pay?${baseQuery}`;
 
-function openUpiWithFallback(targetUrl) {
-  let appOpened = false;
-  const onHidden = () => {
-    if (document.visibilityState === "hidden") appOpened = true;
-  };
-  document.addEventListener("visibilitychange", onHidden);
+    const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const isWhatsApp = /WhatsApp/i.test(navigator.userAgent);
 
-  window.location.href = targetUrl;
+    const amountEl = document.getElementById("amountText");
+    const fallbackAmtEl = document.getElementById("fallbackAmt");
+    const payBtn = document.getElementById("payBtn");
+    const iosApps = document.getElementById("iosApps");
+    const copyBtn = document.getElementById("copyUpiBtn");
+    const hintEl = document.getElementById("statusHint");
+    const fallbackBox = document.getElementById("fallbackBox");
 
-  // If iOS/WhatsApp webview blocks the scheme, reveal QR + Copy fallback after 1.5s
-  setTimeout(() => {
-    document.removeEventListener("visibilitychange", onHidden);
-    if (!appOpened) {
-      document.getElementById("fallbackBox").style.display = "block";
+    amountEl.textContent = "₹" + amount;
+    fallbackAmtEl.textContent = "₹" + amount;
+
+    function openUpiWithFallback(targetUrl) {
+      let appOpened = false;
+      const onHidden = () => {
+        if (document.visibilityState === "hidden") appOpened = true;
+      };
+      document.addEventListener("visibilitychange", onHidden);
+
+      window.location.href = targetUrl;
+
+      setTimeout(() => {
+        document.removeEventListener("visibilitychange", onHidden);
+        if (!appOpened) {
+          fallbackBox.style.display = "block";
+          hintEl.textContent = "App didn't open automatically. Use Copy UPI ID above or pay manually.";
+        }
+      }, 1500);
     }
-  }, 1500);
-}
 
-// Android: auto-launch generic UPI chooser; iOS: bind explicit app buttons (gpay://, phonepe://, paytmmp://)
-if (parseFloat(amount) > 0) {
-  if (!isIOS) {
-    openUpiWithFallback(`upi://pay?${baseQuery}`);
-  } else {
-    document.getElementById("gpayIosBtn").onclick = () => openUpiWithFallback(`gpay://upi/pay?${baseQuery}`);
-    document.getElementById("phonepeIosBtn").onclick = () => openUpiWithFallback(`phonepe://pay?${baseQuery}`);
-    document.getElementById("paytmIosBtn").onclick = () => openUpiWithFallback(`paytmmp://pay?${baseQuery}`);
-  }
-}
+    if (!hasAmount) {
+      payBtn.style.opacity = "0.5";
+      payBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        hintEl.textContent = "Invalid or ₹0 order amount.";
+      });
+    } else if (isIOS) {
+      payBtn.style.display = "none";
+      iosApps.style.display = "block";
+
+      if (isWhatsApp) {
+        hintEl.textContent = "Tip: WhatsApp browser on iPhone can block app links. If a button fails, tap ⋯ → Open in Safari or copy the UPI ID.";
+      }
+
+      document.getElementById("gpayIosBtn").onclick = () => openUpiWithFallback(`gpay://upi/pay?${baseQuery}`);
+      document.getElementById("phonepeIosBtn").onclick = () => openUpiWithFallback(`phonepe://pay?${baseQuery}`);
+      document.getElementById("paytmIosBtn").onclick = () => openUpiWithFallback(`paytmmp://pay?${baseQuery}`);
+    } else {
+      // Manual tap only — no auto-redirect on load
+      payBtn.href = upiUrl;
+      payBtn.addEventListener("click", () => {
+        setTimeout(() => {
+          if (document.visibilityState === "visible") {
+            fallbackBox.style.display = "block";
+          }
+        }, 1500);
+      });
+    }
+
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(upiId);
+        copyBtn.textContent = "UPI ID Copied";
+      } catch {
+        hintEl.textContent = "Copy manually: " + upiId;
+      }
+    });
   </script>
 </body>
 </html>
