@@ -23,58 +23,43 @@
 
   <script>
     const params = new URLSearchParams(window.location.search);
-const rawAm = params.get("am") || "0";
-
-const cleaned = rawAm.replace(/[₹,\s@a-zA-Z_]/g, "");
-const numeric = parseFloat(cleaned);
+const rawAm = (params.get("am") || "0").replace(/[₹,\s@a-zA-Z_]/g, "");
+const numeric = parseFloat(rawAm);
 const amount = Number.isFinite(numeric) && numeric > 0
   ? String(numeric).replace(/\.00$/, "")
   : "0";
 
 const upiId = "tejasnetworkss@oksbi";
-const upiUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=Fitarambh&am=${encodeURIComponent(amount)}&cu=INR`;
-
+const baseQuery = `pa=${encodeURIComponent(upiId)}&pn=Fitarambh&am=${encodeURIComponent(amount)}&cu=INR`;
 const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
-const isInApp = /FBAN|FBAV|Instagram|Line|WhatsApp/i.test(navigator.userAgent);
 
-const amountEl = document.getElementById("amountText");
-const payBtn = document.getElementById("payBtn");
-const copyBtn = document.getElementById("copyUpiBtn");
-const hintEl = document.getElementById("iosHint");
+function openUpiWithFallback(targetUrl) {
+  let appOpened = false;
+  const onHidden = () => {
+    if (document.visibilityState === "hidden") appOpened = true;
+  };
+  document.addEventListener("visibilitychange", onHidden);
 
-if (amountEl) amountEl.innerText = "₹" + amount;
+  window.location.href = targetUrl;
 
-if (payBtn) {
-  if (parseFloat(amount) <= 0) {
-    payBtn.removeAttribute("href");
-    payBtn.classList.add("disabled");
-  } else if (isIOS) {
-    // Avoid raw upi:// bounce into WhatsApp on iOS; guide via copy + Safari
-    payBtn.removeAttribute("href");
-    payBtn.textContent = "Copy UPI ID to Pay on iPhone";
-    payBtn.addEventListener("click", (e) => {
-      e.preventDefault();
-      if (navigator.clipboard) navigator.clipboard.writeText(upiId).catch(() => {});
-      if (hintEl) {
-        hintEl.textContent = `Copied ${upiId}. Open GPay/UPI app, enter ₹${amount}, or tap ⋯ → Open in Safari.`;
-      }
-    });
-  } else {
-    payBtn.href = upiUrl;
-  }
-}
-
-if (copyBtn) {
-  copyBtn.addEventListener("click", () => {
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(`${upiId}`).catch(() => {});
+  // If iOS/WhatsApp webview blocks the scheme, reveal QR + Copy fallback after 1.5s
+  setTimeout(() => {
+    document.removeEventListener("visibilitychange", onHidden);
+    if (!appOpened) {
+      document.getElementById("fallbackBox").style.display = "block";
     }
-    copyBtn.textContent = "UPI ID Copied";
-  });
+  }, 1500);
 }
 
-if (hintEl && isIOS && isInApp) {
-  hintEl.textContent = "WhatsApp browser on iPhone often blocks GPay links. Tap ⋯ → Open in Safari or copy tejasnetworkss@oksbi.";
+// Android: auto-launch generic UPI chooser; iOS: bind explicit app buttons (gpay://, phonepe://, paytmmp://)
+if (parseFloat(amount) > 0) {
+  if (!isIOS) {
+    openUpiWithFallback(`upi://pay?${baseQuery}`);
+  } else {
+    document.getElementById("gpayIosBtn").onclick = () => openUpiWithFallback(`gpay://upi/pay?${baseQuery}`);
+    document.getElementById("phonepeIosBtn").onclick = () => openUpiWithFallback(`phonepe://pay?${baseQuery}`);
+    document.getElementById("paytmIosBtn").onclick = () => openUpiWithFallback(`paytmmp://pay?${baseQuery}`);
+  }
 }
   </script>
 </body>
