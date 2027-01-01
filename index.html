@@ -156,34 +156,39 @@
       margin-bottom: 4px;
     }
     .brand-logo {
-      width: 36px;
-      height: 36px;
-      object-fit: contain;
-      border-radius: 8px;
-    }
-    @media print {
-      body {
-        background: #ffffff;
-        padding: 0;
-        min-height: auto;
-      }
-      .card {
-        box-shadow: none;
-        max-width: 100%;
-        padding: 12px;
-      }
-      .btn-secondary,
-      .btn-wa,
-      .copy-btn {
-        display: none;
-      }
-      .brand-logo {
-      width: auto;
-      max-width: 220px;
-      height: 56px;
-      object-fit: contain;
-    }
-    }
+  width: auto;
+  max-width: 280px;
+  height: 76px;
+  object-fit: contain;
+}
+
+@media print {
+  body {
+    background: #ffffff;
+    padding: 0;
+    min-height: auto;
+  }
+  .card {
+    box-shadow: none;
+    max-width: 100%;
+    padding: 12px;
+  }
+  .btn-secondary,
+  .btn-wa,
+  .copy-btn {
+    display: none;
+  }
+  .brand-logo {
+    max-width: 320px;
+    height: 92px;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .qr-wrapper img {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
   </style>
 </head>
 <body>
