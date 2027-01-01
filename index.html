@@ -177,11 +177,12 @@
       .copy-btn {
         display: none;
       }
-      .brand-logo,
-      .qr-wrapper img {
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
+      .brand-logo {
+      width: auto;
+      max-width: 220px;
+      height: 56px;
+      object-fit: contain;
+    }
     }
   </style>
 </head>
@@ -189,7 +190,6 @@
   <div class="card">
     <div class="brand-row">
       <img src="./logo.png" alt="Fitआरंभ logo" class="brand-logo">
-      <h1 class="brand">Fitआरंभ</h1>
     </div>
     <p class="subtitle">Order details received! Complete payment below to confirm.</p>
 
