@@ -260,10 +260,21 @@
       }, 2500);
     });
 
-    // Configure WhatsApp confirmation link
+    // Configure WhatsApp confirmation link + redirect to thanks.html
     const orderTag = orderId ? ` (Order #${orderId})` : "";
     const waMessage = `Hi Fitआरंभ, I have paid ₹${amount}${orderTag}. Attaching my payment screenshot below:`;
-    document.getElementById("waBtn").href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waMessage)}`;
+    const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waMessage)}`;
+    const thanksUrl = `./thanks.html?am=${encodeURIComponent(amount)}&id=${encodeURIComponent(orderId)}`;
+
+    const waBtn = document.getElementById("waBtn");
+    waBtn.href = waUrl;
+    waBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      window.open(waUrl, "_blank", "noopener");
+      setTimeout(() => {
+        window.location.href = thanksUrl;
+      }, 300);
+    });
   </script>
 </body>
 </html>
