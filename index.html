@@ -5,128 +5,265 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Pay Fitआरंभ</title>
   <style>
-    body { font-family: system-ui, sans-serif; text-align: center; padding: 40px 20px; background: #f9fafb; color: #111827; }
-    .card { max-width: 380px; margin: 0 auto; background: #fff; padding: 28px; border-radius: 16px; box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
-    .amt { font-size: 36px; font-weight: 700; color: #16a34a; margin: 12px 0; }
-    .btn { display: block; background: #16a34a; color: #fff; text-decoration: none; padding: 14px; border-radius: 10px; font-weight: 600; font-size: 16px; margin-top: 16px; border: 0; width: 100%; cursor: pointer; box-sizing: border-box; }
-    .btn-secondary { background: #111827; font-size: 14px; padding: 11px; margin-top: 10px; }
-    .btn-ghost { background: #e5e7eb; color: #111827; font-size: 14px; padding: 11px; margin-top: 10px; }
-    .upi { font-size: 13px; color: #6b7280; margin-top: 16px; }
-    .hint { font-size: 13px; color: #4b5563; margin-top: 12px; line-height: 1.45; }
-    #fallbackBox { display: none; margin-top: 16px; padding-top: 14px; border-top: 1px solid #e5e7eb; text-align: left; }
-    .ios-apps { display: none; margin-top: 12px; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f3f4f6;
+      color: #111827;
+      margin: 0;
+      padding: 24px 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .card {
+      width: 100%;
+      max-width: 400px;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 28px 24px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+      text-align: center;
+    }
+    .brand {
+      font-size: 22px;
+      font-weight: 800;
+      color: #16a34a;
+      margin: 0;
+    }
+    .subtitle {
+      font-size: 14px;
+      color: #4b5563;
+      margin: 6px 0 18px;
+    }
+    .amount-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 20px;
+    }
+    .amount-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #15803d;
+      font-weight: 600;
+    }
+    .amount-value {
+      font-size: 36px;
+      font-weight: 800;
+      color: #16a34a;
+      margin-top: 2px;
+    }
+    .qr-wrapper {
+      background: #ffffff;
+      border: 2px dashed #d1d5db;
+      border-radius: 16px;
+      padding: 16px;
+      display: inline-block;
+      margin-bottom: 12px;
+    }
+    .qr-wrapper img {
+      display: block;
+      width: 210px;
+      height: 210px;
+      margin: 0 auto;
+    }
+    .scan-tip {
+      font-size: 13px;
+      color: #374151;
+      margin: 0 0 16px;
+      line-height: 1.4;
+    }
+    .upi-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      gap: 8px;
+    }
+    .upi-id-text {
+      font-size: 14px;
+      font-weight: 600;
+      color: #111827;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .copy-btn {
+      background: #111827;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .copy-btn.copied {
+      background: #16a34a;
+    }
+    .btn-wa {
+      display: block;
+      width: 100%;
+      background: #16a34a;
+      color: #ffffff;
+      text-decoration: none;
+      padding: 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 15px;
+      margin-top: 8px;
+    }
+    .btn-secondary {
+      display: inline-block;
+      background: #e5e7eb;
+      color: #111827;
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 18px;
+      border: none;
+      cursor: pointer;
+    }
+    .steps {
+      text-align: left;
+      background: #f9fafb;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 18px;
+      font-size: 12.5px;
+      color: #4b5563;
+      line-height: 1.5;
+    }
+    .steps strong {
+      color: #111827;
+    }
   </style>
 </head>
 <body>
   <div class="card">
-    <h2>Fitआरंभ Order Confirmed</h2>
-    <p>Complete your payment to confirm delivery:</p>
-    <div class="amt" id="amountText">₹0</div>
+    <h1 class="brand">Fitआरंभ</h1>
+    <p class="subtitle">Order details received! Complete payment below to confirm.</p>
 
-    <!-- Android primary manual button -->
-    <a id="payBtn" class="btn" href="#">Open UPI App &amp; Pay</a>
-
-    <!-- iOS app-specific buttons (shown only on iOS when amount > 0) -->
-    <div id="iosApps" class="ios-apps">
-      <button type="button" id="gpayIosBtn" class="btn">Pay with GPay (iPhone)</button>
-      <button type="button" id="phonepeIosBtn" class="btn btn-secondary">Pay with PhonePe</button>
-      <button type="button" id="paytmIosBtn" class="btn btn-secondary">Pay with Paytm</button>
+    <div class="amount-box">
+      <div class="amount-label">Total Payable Amount</div>
+      <div class="amount-value" id="amountText">₹0</div>
     </div>
 
-    <button type="button" id="copyUpiBtn" class="btn btn-ghost">Copy UPI ID</button>
-    <p class="upi">UPI ID: <strong id="upiText">Q330385081@ybl</strong></p>
-    <p class="hint" id="statusHint"></p>
+    <!-- QR Scanner Section -->
+    <div class="qr-wrapper">
+      <img id="qrImage" src="" alt="Scan UPI QR Code to Pay">
+    </div>
+    <p class="scan-tip">
+      Scan with <strong>GPay, PhonePe, Paytm, or any UPI app</strong><br>
+      <span style="color:#6b7280; font-size:12px;">(On the same phone? Take a screenshot or save QR &amp; upload from gallery)</span>
+    </p>
 
-    <div id="fallbackBox">
-      <p class="hint" style="margin-top:0;">
-        If no UPI app opened automatically, open your UPI app manually, send <strong id="fallbackAmt">₹0</strong> to
-        <strong>Q330385081@ybl</strong>, and share your payment screenshot on WhatsApp to confirm.
-      </p>
+    <button type="button" id="downloadQrBtn" class="btn-secondary">⬇ Save QR Image</button>
+
+    <!-- Copy UPI ID Section -->
+    <div class="upi-row">
+      <span class="upi-id-text" id="upiDisplay">tejasnetworkss@oksbi</span>
+      <button type="button" id="copyBtn" class="copy-btn">Copy UPI ID</button>
+    </div>
+
+    <!-- WhatsApp Confirmation Button -->
+    <a id="waBtn" class="btn-wa" href="#" target="_blank" rel="noopener">
+      Send Payment Screenshot on WhatsApp
+    </a>
+
+    <div class="steps">
+      <strong>How to pay:</strong><br>
+      1. Scan the QR above OR copy the UPI ID and pay <strong id="stepAmt">₹0</strong>.<br>
+      2. Tap the green button above to share your payment screenshot on WhatsApp for instant confirmation.
     </div>
   </div>
 
   <script>
+    // ====== 1. CONFIGURE YOUR DETAILS HERE ======
+    const UPI_ID = "tejasnetworkss@oksbi";       // Replace with your Merchant UPI ID once ready
+    const PAYEE_NAME = "Fitarambh";
+    const WHATSAPP_NUMBER = "8999469256";      // Replace with your 10-digit WhatsApp number prefixed with 91
+    // ============================================
+
     const params = new URLSearchParams(window.location.search);
     const rawAm = (params.get("am") || "0").replace(/[₹,\s@a-zA-Z_]/g, "");
     const numeric = parseFloat(rawAm);
     const amount = Number.isFinite(numeric) && numeric > 0
       ? String(numeric).replace(/\.00$/, "")
       : "0";
-    const hasAmount = parseFloat(amount) > 0;
 
-    const upiId = "Q330385081@ybl";
-    const baseQuery = `pa=${encodeURIComponent(upiId)}&pn=Fitarambh&am=${encodeURIComponent(amount)}&cu=INR`;
-    const upiUrl = `upi://pay?${baseQuery}`;
+    const orderId = params.get("id") || "";
 
-    const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
-    const isWhatsApp = /WhatsApp/i.test(navigator.userAgent);
+    // Update UI text
+    document.getElementById("amountText").textContent = "₹" + amount;
+    document.getElementById("stepAmt").textContent = "₹" + amount;
+    document.getElementById("upiDisplay").textContent = UPI_ID;
 
-    const amountEl = document.getElementById("amountText");
-    const fallbackAmtEl = document.getElementById("fallbackAmt");
-    const payBtn = document.getElementById("payBtn");
-    const iosApps = document.getElementById("iosApps");
-    const copyBtn = document.getElementById("copyUpiBtn");
-    const hintEl = document.getElementById("statusHint");
-    const fallbackBox = document.getElementById("fallbackBox");
-
-    amountEl.textContent = "₹" + amount;
-    fallbackAmtEl.textContent = "₹" + amount;
-
-    function openUpiWithFallback(targetUrl) {
-      let appOpened = false;
-      const onHidden = () => {
-        if (document.visibilityState === "hidden") appOpened = true;
-      };
-      document.addEventListener("visibilitychange", onHidden);
-
-      window.location.href = targetUrl;
-
-      setTimeout(() => {
-        document.removeEventListener("visibilitychange", onHidden);
-        if (!appOpened) {
-          fallbackBox.style.display = "block";
-          hintEl.textContent = "App didn't open automatically. Use Copy UPI ID above or pay manually.";
-        }
-      }, 1500);
+    // Build standard UPI payload for QR code
+    let upiPayload = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(PAYEE_NAME)}&cu=INR`;
+    if (parseFloat(amount) > 0) {
+      upiPayload += `&am=${encodeURIComponent(amount)}`;
     }
 
-    if (!hasAmount) {
-      payBtn.style.opacity = "0.5";
-      payBtn.addEventListener("click", (e) => {
-        e.preventDefault();
-        hintEl.textContent = "Invalid or ₹0 order amount.";
-      });
-    } else if (isIOS) {
-      payBtn.style.display = "none";
-      iosApps.style.display = "block";
+    // Generate QR image
+    const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=10&data=${encodeURIComponent(upiPayload)}`;
+    const qrImg = document.getElementById("qrImage");
+    qrImg.src = qrApiUrl;
 
-      if (isWhatsApp) {
-        hintEl.textContent = "Tip: WhatsApp browser on iPhone can block app links. If a button fails, tap ⋯ → Open in Safari or copy the UPI ID.";
-      }
-
-      document.getElementById("gpayIosBtn").onclick = () => openUpiWithFallback(`gpay://upi/pay?${baseQuery}`);
-      document.getElementById("phonepeIosBtn").onclick = () => openUpiWithFallback(`phonepe://pay?${baseQuery}`);
-      document.getElementById("paytmIosBtn").onclick = () => openUpiWithFallback(`paytmmp://pay?${baseQuery}`);
-    } else {
-      // Manual tap only — no auto-redirect on load
-      payBtn.href = upiUrl;
-      payBtn.addEventListener("click", () => {
-        setTimeout(() => {
-          if (document.visibilityState === "visible") {
-            fallbackBox.style.display = "block";
-          }
-        }, 1500);
-      });
-    }
-
-    copyBtn.addEventListener("click", async () => {
+    // Download QR button (helpful for single-phone users)
+    document.getElementById("downloadQrBtn").addEventListener("click", async () => {
       try {
-        await navigator.clipboard.writeText(upiId);
-        copyBtn.textContent = "UPI ID Copied";
+        const response = await fetch(qrApiUrl);
+        const blob = await response.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = blobUrl;
+        a.download = `Fitarambh-Pay-${amount}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(blobUrl);
       } catch {
-        hintEl.textContent = "Copy manually: " + upiId;
+        window.open(qrApiUrl, "_blank");
       }
     });
+
+    // Copy UPI ID button with fallback for restricted webviews
+    const copyBtn = document.getElementById("copyBtn");
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(UPI_ID);
+      } catch {
+        const tempInput = document.createElement("input");
+        tempInput.value = UPI_ID;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand("copy");
+        tempInput.remove();
+      }
+      copyBtn.textContent = "Copied!";
+      copyBtn.classList.add("copied");
+      setTimeout(() => {
+        copyBtn.textContent = "Copy UPI ID";
+        copyBtn.classList.remove("copied");
+      }, 2500);
+    });
+
+    // Configure WhatsApp confirmation link
+    const orderTag = orderId ? ` (Order #${orderId})` : "";
+    const waMessage = `Hi Fitआरंभ, I have paid ₹${amount}${orderTag}. Attaching my payment screenshot below:`;
+    document.getElementById("waBtn").href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waMessage)}`;
   </script>
 </body>
 </html>
