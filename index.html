@@ -25,7 +25,6 @@
 const params = new URLSearchParams(window.location.search);
 const rawAm = params.get("am") || "0";
 
-// Strip currency symbols, commas, spaces, and any stray '@' tokens
 const cleaned = rawAm.replace(/[₹,\s@a-zA-Z_]/g, "");
 const numeric = parseFloat(cleaned);
 const amount = Number.isFinite(numeric) && numeric > 0
@@ -35,10 +34,13 @@ const amount = Number.isFinite(numeric) && numeric > 0
 const upiUrl = `upi://pay?pa=tejasnetworkss@oksbi&pn=Fitarambh&am=${encodeURIComponent(amount)}&cu=INR`;
 
 document.getElementById("amountText").innerText = "₹" + amount;
-document.getElementById("payBtn").href = upiUrl;
+const payBtn = document.getElementById("payBtn");
+payBtn.href = upiUrl;
 
-if (parseFloat(amount) > 0) {
-  window.location.href = upiUrl;
+// Optional: disable or warn if amount is 0
+if (parseFloat(amount) <= 0) {
+  payBtn.classList.add("disabled");
+  payBtn.removeAttribute("href");
 }
   </script>
 </body>
